@@ -1,0 +1,37 @@
+# Large data files
+ord_search_results.json
+cypher_files/molecule_properties.cypher
+benchmark/FGBench/train.jsonl
+benchmark/FGBench/.git/
+
+# Log files
+*.log
+logs/
+cypher_files/logs/
+
+# Evaluation results (kept locally, not committed)
+evaluation/**/results/
+evaluation/**/*_results/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Environment
+.env
+.venv
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

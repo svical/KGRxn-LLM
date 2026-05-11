@@ -1,0 +1,433 @@
+{
+  "schema_version": "1.0",
+  "about": {
+    "description": "Comprehensive rule-based mapping for 220 functional groups to 10 reaction types.",
+    "fg_match_semantics": "Matches based on the provided FG_SMARTS list.",
+    "evaluation_order": "Priority 1 (Specific/Protection) -> Priority 9 (General).",
+    "fields": {
+      "id": "Unique identifier",
+      "priority": "Lower number = Higher priority",
+      "type": "One of: Oxidation, Reduction, Substitution, Addition, Elimination, Rearrangement, Cycloaddition, Condensation, Hydrolysis, Isomerization, Unknown",
+      "mechanism": "Detailed description including Protection/Deprotection info"
+    }
+  },
+  "rules": [
+    {
+      "id": "PROT_N_01",
+      "priority": 1,
+      "type": "Substitution",
+      "mechanism": "Protection: Amine - Carbamate (Boc/Fmoc/Cbz)",
+      "conditions": {
+        "removed_any_of": ["primary_amine", "secondary_amine"],
+        "added_any_of": ["carbamate_ester"],
+        "requires_same_site": true
+      },
+      "notes": "Protection of an amine as a carbamate (e.g., Boc, Fmoc, Cbz). Mechanistically a nucleophilic substitution at the carbonyl of the protecting reagent."
+    },
+    {
+      "id": "DEPROT_N_01",
+      "priority": 1,
+      "type": "Hydrolysis",
+      "mechanism": "Deprotection: Carbamate - Amine",
+      "conditions": {
+        "removed_any_of": ["carbamate_ester"],
+        "added_any_of": ["primary_amine", "secondary_amine"],
+        "requires_same_site": true
+      },
+      "notes": "Cleavage of a carbamate protecting group to regenerate the amine. Often acid-catalyzed (Boc) or base-catalyzed (Fmoc), formally a hydrolysis of the carbamate linkage."
+    },
+    {
+      "id": "PROT_O_01",
+      "priority": 1,
+      "type": "Substitution",
+      "mechanism": "Protection: Alcohol - Silyl Ether",
+      "conditions": {
+        "removed_any_of": ["alcohol", "alcohol_primary", "alcohol_secondary"],
+        "added_any_of": ["silyl_ether"],
+        "requires_same_site": true
+      },
+      "notes": "Protection of an alcohol as a silyl ether (e.g., TBS, TMS). Nucleophilic substitution at silicon."
+    },
+    {
+      "id": "DEPROT_O_01",
+      "priority": 1,
+      "type": "Hydrolysis",
+      "mechanism": "Deprotection: Silyl Ether - Alcohol",
+      "conditions": {
+        "removed_any_of": ["silyl_ether"],
+        "added_any_of": ["alcohol", "alcohol_primary", "alcohol_secondary"],
+        "requires_same_site": true
+      },
+      "notes": "Cleavage of a silyl ether to regenerate the alcohol, typically using fluoride sources or acid hydrolysis."
+    },
+    {
+      "id": "PROT_O_02",
+      "priority": 1,
+      "type": "Substitution",
+      "mechanism": "Protection: Alcohol - Ester (Acetylation)",
+      "conditions": {
+        "removed_any_of": ["alcohol", "alcohol_primary", "alcohol_secondary"],
+        "added_any_of": ["ester"],
+        "requires_same_site": true
+      },
+      "notes": "Acylation of an alcohol to form an ester (e.g., acetate), used as a protecting group strategy."
+    },
+    {
+      "id": "PROT_O_03",
+      "priority": 1,
+      "type": "Substitution",
+      "mechanism": "Protection: 1,2-Diol - Acetal/Ketal",
+      "conditions": {
+        "removed_all_of": ["alcohol", "alcohol"],
+        "added_any_of": ["acetal", "ketal", "methylenedioxy", "ethylenedioxy", "epoxy"],
+        "requires_same_site": false
+      },
+      "notes": "Protection of a vicinal diol as a cyclic acetal or ketal (e.g., acetonide)."
+    },
+    {
+      "id": "OX_01",
+      "priority": 2,
+      "type": "Oxidation",
+      "mechanism": "Alcohol - Aldehyde/Ketone",
+      "conditions": {
+        "removed_any_of": ["alcohol_primary", "alcohol_secondary", "alcohol"],
+        "added_any_of": ["aldehyde", "ketone"],
+        "requires_same_site": true,
+        "heteroatom_ox_state_delta": 1
+      },
+      "notes": "Oxidation of alcohols to carbonyls (Swern, Dess-Martin, PCC)."
+    },
+    {
+      "id": "OX_02",
+      "priority": 2,
+      "type": "Oxidation",
+      "mechanism": "Aldehyde - Carboxylic Acid",
+      "conditions": {
+        "removed_any_of": ["aldehyde"],
+        "added_any_of": ["carboxylic_acid", "carboxylate"],
+        "requires_same_site": true,
+        "heteroatom_ox_state_delta": 1
+      },
+      "notes": "Oxidation of an aldehyde to a carboxylic acid."
+    },
+    {
+      "id": "OX_03",
+      "priority": 2,
+      "type": "Oxidation",
+      "mechanism": "Sulfide - Sulfoxide/Sulfone",
+      "conditions": {
+        "removed_any_of": ["organic_sulfide"],
+        "added_any_of": ["sulfoxide", "sulfone"],
+        "requires_same_site": true,
+        "heteroatom_ox_state_delta": 1
+      },
+      "notes": "Oxidation of a sulfide to a sulfoxide or sulfone."
+    },
+    {
+      "id": "OX_04",
+      "priority": 2,
+      "type": "Oxidation",
+      "mechanism": "Alkene - Epoxide",
+      "conditions": {
+        "removed_any_of": ["alkene"],
+        "added_any_of": ["epoxy"],
+        "requires_same_site": true,
+        "pi_bond_delta": -1
+      },
+      "notes": "Epoxidation of an alkene."
+    },
+    {
+      "id": "OX_05",
+      "priority": 2,
+      "type": "Oxidation",
+      "mechanism": "Amine - Nitro",
+      "conditions": {
+        "removed_any_of": ["primary_amine"],
+        "added_any_of": ["nitro"],
+        "requires_same_site": true,
+        "heteroatom_ox_state_delta": 2
+      },
+      "notes": "Oxidation of a primary amine to a nitro group."
+    },
+    {
+      "id": "RED_01",
+      "priority": 2,
+      "type": "Reduction",
+      "mechanism": "Carbonyl - Alcohol",
+      "conditions": {
+        "removed_any_of": ["aldehyde", "ketone", "ester", "carboxylic_acid"],
+        "added_any_of": ["alcohol_primary", "alcohol_secondary", "alcohol"],
+        "requires_same_site": true,
+        "heteroatom_ox_state_delta": -1
+      },
+      "notes": "Reduction of carbonyl compounds to alcohols (NaBH4, LiAlH4)."
+    },
+    {
+      "id": "RED_02",
+      "priority": 2,
+      "type": "Reduction",
+      "mechanism": "Nitro - Amine",
+      "conditions": {
+        "removed_any_of": ["nitro"],
+        "added_any_of": ["primary_amine"],
+        "requires_same_site": true,
+        "heteroatom_ox_state_delta": -2
+      },
+      "notes": "Reduction of a nitro group to a primary amine."
+    },
+    {
+      "id": "RED_03",
+      "priority": 2,
+      "type": "Reduction",
+      "mechanism": "Alkene/Alkyne - Alkane",
+      "conditions": {
+        "removed_any_of": ["alkene", "alkyne"],
+        "added_any_of": ["alkane"],
+        "requires_same_site": true,
+        "pi_bond_delta": -1
+      },
+      "notes": "Hydrogenation of unsaturated bonds."
+    },
+    {
+      "id": "RED_04",
+      "priority": 2,
+      "type": "Reduction",
+      "mechanism": "Nitrile - Amine",
+      "conditions": {
+        "removed_any_of": ["nitrile"],
+        "added_any_of": ["primary_amine"],
+        "requires_same_site": true
+      },
+      "notes": "Reduction of a nitrile to a primary amine."
+    },
+    {
+      "id": "RED_05",
+      "priority": 2,
+      "type": "Reduction",
+      "mechanism": "Amide - Amine",
+      "conditions": {
+        "removed_any_of": ["amide"],
+        "added_any_of": ["primary_amine", "secondary_amine", "tertiary_amine"],
+        "requires_same_site": true,
+        "c_c_bond_cleavage": false
+      },
+      "notes": "Reduction of an amide to an amine (stripping the carbonyl oxygen)."
+    },
+    {
+      "id": "COND_01",
+      "priority": 3,
+      "type": "Condensation",
+      "mechanism": "Amidation (Acid + Amine)",
+      "conditions": {
+        "removed_any_of": ["carboxylic_acid", "carboxylate", "acyl_halide"],
+        "added_any_of": ["amide"],
+        "nucleophile_added_any_of": ["primary_amine", "secondary_amine"],
+        "requires_same_site": true
+      },
+      "notes": "Condensation of an acid/acyl chloride with an amine to form an amide."
+    },
+    {
+      "id": "COND_02",
+      "priority": 3,
+      "type": "Condensation",
+      "mechanism": "Imine Formation",
+      "conditions": {
+        "removed_any_of": ["aldehyde", "ketone"],
+        "added_any_of": ["primary_aldimine", "secondary_aldimine", "primary_ketimine", "secondary_ketimine", "imine"],
+        "requires_same_site": true
+      },
+      "notes": "Condensation of a carbonyl with an amine to form an imine/Schiff base."
+    },
+    {
+      "id": "COND_03",
+      "priority": 3,
+      "type": "Condensation",
+      "mechanism": "Fischer Esterification",
+      "conditions": {
+        "removed_any_of": ["carboxylic_acid"],
+        "added_any_of": ["ester"],
+        "requires_same_site": true
+      },
+      "notes": "Condensation of a carboxylic acid and alcohol to form an ester."
+    },
+    {
+      "id": "HYD_01",
+      "priority": 3,
+      "type": "Hydrolysis",
+      "mechanism": "Ester Hydrolysis",
+      "conditions": {
+        "removed_any_of": ["ester"],
+        "added_any_of": ["carboxylic_acid", "carboxylate"],
+        "requires_same_site": true
+      },
+      "notes": "Hydrolysis of an ester to a carboxylic acid."
+    },
+    {
+      "id": "HYD_02",
+      "priority": 3,
+      "type": "Hydrolysis",
+      "mechanism": "Amide Hydrolysis",
+      "conditions": {
+        "removed_any_of": ["amide"],
+        "added_any_of": ["carboxylic_acid", "carboxylate"],
+        "requires_same_site": true
+      },
+      "notes": "Hydrolysis of an amide to a carboxylic acid."
+    },
+    {
+      "id": "HYD_03",
+      "priority": 3,
+      "type": "Hydrolysis",
+      "mechanism": "Nitrile Hydrolysis",
+      "conditions": {
+        "removed_any_of": ["nitrile"],
+        "added_any_of": ["amide", "carboxylic_acid"],
+        "requires_same_site": true
+      },
+      "notes": "Hydrolysis of a nitrile to an amide or acid."
+    },
+    {
+      "id": "SUB_01",
+      "priority": 4,
+      "type": "Substitution",
+      "mechanism": "Sn2/Sn1 (Halide - Heteroatom)",
+      "conditions": {
+        "removed_any_of": ["alkyl_halide", "sulfonate_ester"],
+        "added_any_of": ["alcohol", "primary_amine", "secondary_amine", "tertiary_amine", "ether", "organic_sulfide", "thiol", "azide", "nitrile"],
+        "requires_same_site": true
+      },
+      "notes": "Nucleophilic substitution of an alkyl halide or sulfonate by a heteroatom nucleophile."
+    },
+    {
+      "id": "SUB_02",
+      "priority": 4,
+      "type": "Substitution",
+      "mechanism": "Alcohol Activation (OH - Halide/LG)",
+      "conditions": {
+        "removed_any_of": ["alcohol", "alcohol_primary", "alcohol_secondary"],
+        "added_any_of": ["alkyl_halide", "sulfonate_ester"],
+        "requires_same_site": true
+      },
+      "notes": "Conversion of an alcohol to an alkyl halide or sulfonate ester (activation)."
+    },
+    {
+      "id": "SUB_03",
+      "priority": 4,
+      "type": "Substitution",
+      "mechanism": "SnAr (Aromatic Substitution)",
+      "conditions": {
+        "removed_any_of": ["aryl_halide"],
+        "added_any_of": ["primary_amine", "secondary_amine", "tertiary_amine", "aryl_ether", "phenol", "organic_sulfide"],
+        "requires_same_site": true
+      },
+      "notes": "Nucleophilic aromatic substitution displacing a halogen."
+    },
+    {
+      "id": "SUB_04",
+      "priority": 4,
+      "type": "Substitution",
+      "mechanism": "Cross-Coupling (Halide - C-C Bond)",
+      "conditions": {
+        "removed_any_of": ["aryl_halide", "vinyl_halide"],
+        "added_any_of": ["alkene", "alkyne", "benzene"],
+        "requires_same_site": true
+      },
+      "notes": "Palladium-catalyzed cross-coupling (Suzuki, Heck, etc.) replacing a halide with a carbon group."
+    },
+    {
+      "id": "ELIM_01",
+      "priority": 5,
+      "type": "Elimination",
+      "mechanism": "Dehydration/Dehydrohalogenation (- Alkene)",
+      "conditions": {
+        "removed_any_of": ["alcohol", "alkyl_halide", "sulfonate_ester"],
+        "added_any_of": ["alkene"],
+        "requires_same_site": true,
+        "pi_bond_delta": 1
+      },
+      "notes": "Elimination of water or HX to form an alkene."
+    },
+    {
+      "id": "ADD_01",
+      "priority": 5,
+      "type": "Addition",
+      "mechanism": "Hydration/Hydrohalogenation (Alkene - Saturated)",
+      "conditions": {
+        "removed_any_of": ["alkene"],
+        "added_any_of": ["alcohol", "alkyl_halide"],
+        "requires_same_site": true,
+        "pi_bond_delta": -1
+      },
+      "notes": "Addition of H2O or HX across an alkene."
+    },
+    {
+      "id": "ADD_02",
+      "priority": 5,
+      "type": "Addition",
+      "mechanism": "Grignard/Organometallic Addition",
+      "conditions": {
+        "removed_any_of": ["aldehyde", "ketone", "ester"],
+        "added_any_of": ["alcohol_secondary", "alcohol_tertiary"],
+        "requires_same_site": true,
+        "pi_bond_delta": -1
+      },
+      "notes": "Addition of a carbon nucleophile to a carbonyl group."
+    },
+    {
+      "id": "CYCLO_01",
+      "priority": 3,
+      "type": "Cycloaddition",
+      "mechanism": "Click Chemistry (Azide+Alkyne)",
+      "conditions": {
+        "removed_any_of": ["azide", "alkyne"],
+        "added_any_of": ["azo"],
+        "ring_change": "form"
+      },
+      "notes": "Formation of a triazole ring from azide and alkyne (simplified rule)."
+    },
+    {
+      "id": "REARR_01",
+      "priority": 3,
+      "type": "Rearrangement",
+      "mechanism": "Beckmann Rearrangement",
+      "conditions": {
+        "removed_any_of": ["ketoxime", "aldoxime"],
+        "added_any_of": ["amide"],
+        "requires_same_site": true
+      },
+      "notes": "Rearrangement of an oxime to an amide."
+    },
+    {
+      "id": "REARR_02",
+      "priority": 3,
+      "type": "Rearrangement",
+      "mechanism": "Hofmann/Curtius",
+      "conditions": {
+        "removed_any_of": ["amide", "acyl_halide", "acid_azide"],
+        "added_any_of": ["primary_amine", "isocyanate", "carbamate_ester"],
+        "carbon_count_delta_at_center": -1
+      },
+      "notes": "Rearrangement involving loss of carbonyl carbon."
+    },
+    {
+      "id": "ISOM_01",
+      "priority": 6,
+      "type": "Isomerization",
+      "mechanism": "Tautomerization (Keto-Enol)",
+      "conditions": {
+        "removed_any_of": ["ketone", "enol"],
+        "added_any_of": ["enol", "ketone"],
+        "requires_same_site": true
+      },
+      "notes": "Equilibrium between ketone and enol forms."
+    },
+    {
+      "id": "UNK_00",
+      "priority": 99,
+      "type": "Unknown",
+      "mechanism": "Unclassified Transformation",
+      "conditions": {},
+      "notes": "Fallback for reactions that do not match specific rules."
+    }
+  ]
+}
